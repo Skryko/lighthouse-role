@@ -1,0 +1,63 @@
+---
+- name: Install packages (Debian)
+  ansible.builtin.apt:
+    name: "{{ lighthouse_deps_debian }}"
+    state: present
+    update_cache: true
+  when: ansible_os_family == "Debian"
+
+- name: Download Lighthouse archive
+  ansible.builtin.get_url:
+    url: "{{ lighthouse_download_url }}"
+    dest: "{{ lighthouse_zip_path }}"
+    mode: "0644"
+
+- name: Create Lighthouse directory
+  ansible.builtin.file:
+    path: "{{ lighthouse_dir }}"
+    state: directory
+    mode: "0755"
+    owner: root
+    group: root
+
+- name: Unarchive Lighthouse
+  ansible.builtin.unarchive:
+    src: "{{ lighthouse_zip_path }}"
+    dest: "{{ lighthouse_dir }}"
+    remote_src: true
+    extra_opts: ["-o"]
+
+- name: Set permissions
+  ansible.builtin.file:
+    path: "{{ lighthouse_dir }}"
+    state: directory
+    recurse: true
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy nginx site config
+  ansible.builtin.template:
+    src: lighthouse.conf.j2
+    dest: "/etc/nginx/sites-available/{{ lighthouse_nginx_site_name }}"
+    mode: "0644"
+  notify: restart nginx
+
+- name: Enable lighthouse site
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ lighthouse_nginx_site_name }}"
+    dest: "/etc/nginx/sites-enabled/{{ lighthouse_nginx_site_name }}"
+    state: link
+  notify: restart nginx
+
+- name: Disable default site
+  ansible.builtin.file:
+    path: "/etc/nginx/sites-enabled/default"
+    state: absent
+  notify: restart nginx
+
+- name: Ensure nginx started
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

@@ -1,0 +1,5 @@
+---
+lighthouse_deps_debian:
+  - nginx
+  - unzip
+  - curl

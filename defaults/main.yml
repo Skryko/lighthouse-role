@@ -1,0 +1,8 @@
+---
+lighthouse_dir: "/var/www/lighthouse"
+
+lighthouse_download_url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/master.zip"
+lighthouse_zip_path: "/tmp/lighthouse.zip"
+
+lighthouse_nginx_site_name: "lighthouse"
+lighthouse_nginx_listen_port: 80
