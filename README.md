@@ -1,38 +1,79 @@
-Role Name
-=========
+# Ansible Role: Lighthouse
 
-A brief description of the role goes here.
+Ansible-роль для установки и настройки **Lighthouse** — web-интерфейса для просмотра и анализа данных в ClickHouse — с публикацией через **Nginx**.
 
-Requirements
-------------
+Роль автоматически загружает Lighthouse из GitHub, размещает его в файловой системе и настраивает Nginx для отдачи статического контента.
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+---
 
-Role Variables
---------------
+## Требования
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+- Ansible >= 2.9
+- ОС семейства Debian (Ubuntu)
+- systemd
+- Доступ в интернет для загрузки Lighthouse
+- Nginx (устанавливается ролью)
 
-Dependencies
-------------
+---
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+## Переменные роли
 
-Example Playbook
-----------------
+Все переменные, которые можно переопределять, находятся в `defaults/main.yml`.
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+### Основные параметры
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+| Переменная | Значение по умолчанию | Описание |
+|-----------|----------------------|----------|
+| `lighthouse_dir` | `/var/www/lighthouse` | Каталог размещения Lighthouse |
+| `lighthouse_download_url` | `https://github.com/VKCOM/lighthouse/archive/refs/heads/master.zip` | URL архива Lighthouse |
+| `lighthouse_zip_path` | `/tmp/lighthouse.zip` | Временный путь для загруженного архива |
 
-License
--------
+### Настройки Nginx
 
-BSD
+| Переменная | Значение по умолчанию | Описание |
+|-----------|----------------------|----------|
+| `lighthouse_nginx_site_name` | `lighthouse` | Имя сайта в конфигурации Nginx |
+| `lighthouse_nginx_listen_port` | `80` | Порт, на котором Nginx будет слушать |
 
-Author Information
-------------------
+---
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+## Что делает роль
+
+- Устанавливает необходимые пакеты (`nginx`, `unzip`, `curl`)
+- Загружает архив Lighthouse с GitHub
+- Распаковывает Lighthouse в указанный каталог
+- Назначает корректные права доступа
+- Разворачивает конфигурацию сайта Nginx из шаблона
+- Активирует сайт Lighthouse
+- Отключает сайт Nginx по умолчанию
+- Запускает и добавляет Nginx в автозапуск
+- Перезапускает Nginx при изменении конфигурации
+
+---
+
+## Пример использования
+
+```yaml
+- hosts: lighthouse
+  become: true
+  roles:
+    - role: lighthouse-role
+
+lighthouse_dir: /opt/lighthouse
+lighthouse_nginx_listen_port: 8080
+
+Обработчики (Handlers)
+Имя	Описание
+restart nginx	Перезапуск сервиса Nginx при изменении конфигурации
+
+Примечания
+
+Роль настраивает только Lighthouse и Nginx
+
+Подключение к ClickHouse выполняется на стороне интерфейса Lighthouse
+
+Роль не изменяет конфигурацию ClickHouse
+
+Лицензия
+
+MIT
